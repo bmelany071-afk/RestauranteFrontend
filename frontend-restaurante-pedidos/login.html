@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Restaurante Ratatouille</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-dark text-white d-flex align-items-center justify-content-center" style="height: 100vh;">
+
+    <div class="card bg-secondary text-white p-4" style="width: 350px;">
+        <h3 class="text-center mb-4">Iniciar Sesión</h3>
+        
+        <form id="loginForm">
+            <div class="mb-3">
+                <label for="user" class="form-label">Usuario</label>
+                <input type="text" id="user" class="form-control" required placeholder="Ej: cajero_prueba">
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">Contraseña</label>
+                <input type="password" id="password" class="form-control" required placeholder="****">
+            </div>
+            <button type="submit" class="btn btn-danger w-100">Ingresar</button>
+        </form>
+        
+        <div id="mensajeError" class="alert alert-danger mt-3 d-none text-center" role="alert"></div>
+    </div>
+
+    <script>
+        document.getElementById("loginForm").addEventListener("submit", async function (e) {
+            e.preventDefault(); // Evita que la página se recargue o dé error 404
+
+            const user = document.getElementById("user").value;
+            const password = document.getElementById("password").value;
+            const mensajeError = document.getElementById("mensajeError");
+
+            mensajeError.classList.add("d-none");
+
+            try {
+                const respuesta = await fetch("http://localhost:3005/login", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ user, password })
+                });
+
+                const resultado = await respuesta.json();
+
+                if (respuesta.ok && resultado.success !== false) {
+                    // Redirección según el rol del usuario o a cajero por defecto
+                    const rol = resultado.rol || resultado.user?.rol || "cajero";
+                    
+                    if (rol === "chef") {
+                        window.location.href = "chef.html";
+                    } else if (rol === "mesero") {
+                        window.location.href = "mesero.html";
+                    } else {
+                        window.location.href = "cajero.html";
+                    }
+                } else {
+                    mensajeError.textContent = resultado.message || "Usuario o contraseña incorrectos";
+                    mensajeError.classList.remove("d-none");
+                }
+            } catch (error) {
+                console.error("Error al conectar con la API:", error);
+                mensajeError.textContent = "Error al conectar con el servidor backend (Puerto 3005)";
+                mensajeError.classList.remove("d-none");
+            }
+        });
+    </script>
+</body>
+</html>

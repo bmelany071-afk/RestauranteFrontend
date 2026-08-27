@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Login</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Amatic+SC">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+    <div class="container vh-100">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card mt-5">
+                    <div class="card-body">
+                        <h2 class="card-title text-center">Iniciar Sesión</h2>
+                        <form id="loginForm">
+                            <div class="form-group">
+                                <label for="user" class="fs-3">Usuario</label>
+                                <input type="text" class="form-control" id="user" name="user" placeholder="Usuario" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="password" class="fs-3">Contraseña</label>
+                                <input type="password" class="form-control" id="password" name="password" placeholder="Contraseña" required>
+                            </div>
+                            <br>
+                            <button type="submit" class="fs-4 btn btn-primary btn-block btn-iniciar">Iniciar Sesión</button>
+                        </form>
+                        <div id="mensajeError" class="alert alert-danger mt-3 d-none text-center" role="alert"></div>
+                        <p class="text-center mt-3 fs-4">¿No tienes una cuenta? <a href="registro.html">Regístrate</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="sticky-bottom w3-center w3-black w3-padding-48 w3-xxlarge">
+        <p>Powered by <a href="https://www.w3schools.com/w3css/default.asp" title="W3.CSS" target="_blank" class="w3-hover-text-green">w3.css</a></p>
+    </footer>
+  
+    <script>
+        document.getElementById("loginForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+
+            const user = document.getElementById("user").value;
+            const password = document.getElementById("password").value;
+            const mensajeError = document.getElementById("mensajeError");
+
+            mensajeError.classList.add("d-none");
+
+            try {
+                const respuesta = await fetch("http://localhost:3005/login", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ user, password })
+                });
+
+                const resultado = await respuesta.json();
+
+                if (respuesta.ok && resultado.success !== false) {
+                    const rol = resultado.rol || (resultado.user && resultado.user.rol) || "cajero";
+                    
+                    if (rol === "chef") {
+                        window.location.href = "chef.html";
+                    } else if (rol === "mesero") {
+                        window.location.href = "mesero.html";
+                    } else {
+                        window.location.href = "cajero.html";
+                    }
+                } else {
+                    mensajeError.textContent = resultado.message || "Usuario o contraseña incorrectos";
+                    mensajeError.classList.remove("d-none");
+                }
+            } catch (error) {
+                console.error("Error al conectar con la API:", error);
+                mensajeError.textContent = "Error al conectar con el servidor backend en el puerto 3005";
+                mensajeError.classList.remove("d-none");
+            }
+        });
+    </script>
+</body>
+</html>
